@@ -36,4 +36,25 @@ describe('searchProducts', () => {
   it('ヒットしない場合は空配列を返す', () => {
     expect(searchProducts(sample, '存在しない商品')).toEqual([]);
   });
+
+  it('半角スペース区切りの複数キーワードをAND検索できる', () => {
+    const result = searchProducts(sample, 'キャンプ テント');
+    expect(result.map((p) => p.id)).toEqual([3]);
+  });
+
+  it('全角スペース区切りの複数キーワードをAND検索できる', () => {
+    const result = searchProducts(sample, 'キャンプ　テント');
+    expect(result.map((p) => p.id)).toEqual([3]);
+  });
+
+  it('連続スペースと前後スペースを無視する', () => {
+    const result = searchProducts(sample, '  キャンプ   テント  ');
+    expect(result.map((p) => p.id)).toEqual([3]);
+  });
+
+  it('検索時に元の商品配列を変更しない', () => {
+    const before = structuredClone(sample);
+    searchProducts(sample, 'キャンプ テント');
+    expect(sample).toEqual(before);
+  });
 });
